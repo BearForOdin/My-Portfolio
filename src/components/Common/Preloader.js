@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useRef } from "react";
-import { motion, animate } from "framer-motion";
 
 const REEL_WORDS = [
   { text: "OWN", accent: false },
@@ -8,8 +7,9 @@ const REEL_WORDS = [
 ];
 
 export default function Preloader({ onReveal, onComplete }) {
-  // Single state object so React 17 never flushes multiple unbatched renders on the same tick
-  const [step, setStep] = useState({ slotIndex: -1, exiting: false });
+  // Pure CSS compositor-driven states (zero JS frame-by-frame style churn)
+  const [slotIndex, setSlotIndex] = useState(-1);
+  const [exiting, setExiting] = useState(false);
 
   const counterRef = useRef(null);
   const doneRef = useRef(false);
@@ -20,7 +20,7 @@ export default function Preloader({ onReveal, onComplete }) {
 
   useEffect(() => {
     let cancelled = false;
-    let controls = null;
+    let rafId = null;
     const timers = [];
     const at = (ms, fn) =>
       timers.push(
@@ -32,36 +32,39 @@ export default function Preloader({ onReveal, onComplete }) {
     const startSequence = () => {
       if (cancelled) return;
 
-      // Update percentage directly in DOM (zero React re-renders during 0% -> 100%)
-      controls = animate(0, 100, {
-        duration: 1.75,
-        ease: [0.32, 0, 0.24, 1],
-        onUpdate: (latest) => {
-          if (counterRef.current) {
-            counterRef.current.textContent = `${Math.round(latest)}%`;
-          }
-        },
-      });
+      // Lightweight native rAF percentage counter writing directly to textContent (zero React re-renders)
+      const duration = 1850;
+      const startTime = performance.now();
+      const tickCounter = (now) => {
+        if (cancelled) return;
+        const raw = Math.min(1, (now - startTime) / duration);
+        // Smooth ease-out cubic
+        const eased = 1 - Math.pow(1 - raw, 3);
+        if (counterRef.current) {
+          counterRef.current.textContent = `${Math.round(eased * 100)}%`;
+        }
+        if (raw < 1) {
+          rafId = requestAnimationFrame(tickCounter);
+        }
+      };
+      rafId = requestAnimationFrame(tickCounter);
 
-      // Clean, continuous single-pass word rollout -> SPACE clears -> silky #0e0e0e dissolve
-      at(40, () => setStep({ slotIndex: 0, exiting: false })); // OWN
-      at(600, () => setStep({ slotIndex: 1, exiting: false })); // THE
-      at(1160, () => setStep({ slotIndex: 2, exiting: false })); // SPACE
+      // Silky rhythmic rollout: OWN -> THE -> SPACE -> continuous dissolve directly onto Hero
+      at(40, () => setSlotIndex(0)); // OWN
+      at(620, () => setSlotIndex(1)); // THE
+      at(1200, () => setSlotIndex(2)); // SPACE
 
-      // Roll SPACE out cleanly BEFORE dissolving the dark backdrop so text never clashes with Home
-      at(1740, () => setStep({ slotIndex: 3, exiting: false }));
-
-      // Start smooth GPU-composited dissolve right as SPACE clears its mask
-      at(2020, () => {
-        setStep({ slotIndex: 3, exiting: true });
-      });
-
-      // Begin Home Hero rise one beat into the dissolve (separate tick -> zero frame hitch)
-      at(2140, () => {
+      // Begin gentle Hero glide underneath right before the veil dissolves (zero blank cream flash)
+      at(1860, () => {
         if (onRevealRef.current) onRevealRef.current();
       });
 
-      // Fallback safety unmount in case tab was backgrounded during fade
+      // Simultaneous smooth compositor-thread dissolve (SPACE & counter fade out gently with the veil)
+      at(1900, () => {
+        setExiting(true);
+      });
+
+      // Fallback safety unmount
       at(3100, () => {
         if (!doneRef.current) {
           doneRef.current = true;
@@ -70,11 +73,10 @@ export default function Preloader({ onReveal, onComplete }) {
       });
     };
 
-    // Wait briefly for web fonts so typography never flashes/jumps mid-transition
     if (document.fonts && document.fonts.ready) {
       Promise.race([
         document.fonts.ready,
-        new Promise((resolve) => setTimeout(resolve, 450)),
+        new Promise((resolve) => setTimeout(resolve, 400)),
       ]).then(() => requestAnimationFrame(startSequence));
     } else {
       requestAnimationFrame(startSequence);
@@ -82,44 +84,31 @@ export default function Preloader({ onReveal, onComplete }) {
 
     return () => {
       cancelled = true;
-      if (controls) controls.stop();
+      if (rafId) cancelAnimationFrame(rafId);
       timers.forEach(clearTimeout);
     };
   }, []);
 
-  const handleFadeComplete = () => {
-    if (step.exiting && !doneRef.current) {
+  const handleTransitionEnd = (e) => {
+    if (e.target === e.currentTarget && e.propertyName === "opacity" && exiting && !doneRef.current) {
       doneRef.current = true;
       if (onCompleteRef.current) onCompleteRef.current();
     }
   };
 
   return (
-    <motion.div
-      className="pl-overlay"
+    <div
+      className={`pl-overlay ${exiting ? "is-exiting" : ""}`}
       role="status"
       aria-label="Loading portfolio"
-      initial={{ opacity: 1 }}
-      animate={{ opacity: step.exiting ? 0 : 1 }}
-      transition={
-        step.exiting
-          ? { duration: 0.72, delay: 0, ease: [0.22, 1, 0.36, 1] }
-          : { duration: 0 }
-      }
-      onAnimationComplete={handleFadeComplete}
-      style={{ pointerEvents: step.exiting ? "none" : "all" }}
+      onTransitionEnd={handleTransitionEnd}
     >
       <div className="pl-inner">
         <div className="pl-left-stage">
-          <div className="pl-word-wrap" aria-label="OWN THE SPACE">
-            <motion.div
+          <div className={`pl-word-wrap ${exiting ? "is-exiting" : ""}`} aria-label="OWN THE SPACE">
+            <div
               className="pl-word-rail"
-              initial={{ y: "100%" }}
-              animate={{ y: `${-step.slotIndex * 100}%` }}
-              transition={{
-                duration: step.slotIndex === 3 ? 0.3 : 0.36,
-                ease: [0.37, 0, 0.63, 1],
-              }}
+              style={{ transform: `translate3d(0, ${-slotIndex * 100}%, 0)` }}
             >
               {REEL_WORDS.map((w) => (
                 <div
@@ -129,23 +118,17 @@ export default function Preloader({ onReveal, onComplete }) {
                   {w.text}
                 </div>
               ))}
-            </motion.div>
+            </div>
           </div>
         </div>
 
-        <motion.div
+        <div
           ref={counterRef}
-          className="pl-counter"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{
-            opacity: step.slotIndex === 3 ? 0 : 1,
-            y: step.slotIndex === 3 ? -8 : 0,
-          }}
-          transition={{ duration: 0.26, ease: [0.455, 0.03, 0.515, 0.955] }}
+          className={`pl-counter ${exiting ? "is-exiting" : ""}`}
         >
           0%
-        </motion.div>
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

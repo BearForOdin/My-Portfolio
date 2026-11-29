@@ -2461,10 +2461,17 @@ button {
   z-index: 9999;
   background: #0e0e0e;
   pointer-events: all;
+  opacity: 1;
   will-change: opacity;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  transition: opacity 0.92s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pl-overlay.is-exiting {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .pl-inner {
@@ -2488,16 +2495,26 @@ button {
   width: 100%;
 }
 
-/* Stage A: Single-line masked vertical word-slot reel */
+/* Stage A: Single-line masked vertical word-slot reel (100% GPU compositor-thread) */
 .pl-word-wrap {
   height: clamp(4.6rem, 16vw, 14rem);
   overflow: hidden;
   width: 100%;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pl-word-wrap.is-exiting {
+  opacity: 0;
+  transform: translate3d(0, -14%, 0);
 }
 
 .pl-word-rail {
   height: 100%;
   will-change: transform;
+  transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 .pl-reel-word {
@@ -2515,44 +2532,6 @@ button {
   user-select: none;
 }
 
-/* Stage B & C: Left-aligned per-letter lockup ("OWN THE SPACE") */
-.pl-identity {
-  transform-origin: left center;
-  will-change: transform;
-  max-width: 100%;
-}
-
-.pl-id-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: flex-start;
-  text-align: left;
-}
-
-.pl-id-char-wrap {
-  display: inline-block;
-  overflow: hidden;
-  padding-bottom: 0.06em;
-}
-
-.pl-id-char {
-  display: inline-block;
-  font-family: var(--font-display);
-  font-size: clamp(2.4rem, 7.6vw, 7.2rem);
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  text-transform: uppercase;
-  color: #fefff8;
-  will-change: transform, opacity;
-}
-
-.pl-id-space {
-  display: inline-block;
-  width: clamp(0.9rem, 2.6vw, 2.4rem);
-}
-
 .pl-word-accent {
   color: #ff6432;
 }
@@ -2564,6 +2543,39 @@ button {
   font-weight: 500;
   color: #fee9ce;
   font-variant-numeric: tabular-nums;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pl-counter.is-exiting {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0);
+}
+
+/* GPU Compositor-Smooth Hero Entrance (zero JS-thread frame drop during preloader dissolve) */
+.fm-line-smooth {
+  transform: translate3d(0, 108%, 0);
+  will-change: transform;
+  transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fm-line-smooth.is-ready {
+  transform: translate3d(0, 0, 0);
+}
+
+.hero-glide {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  will-change: opacity, transform;
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-glide.is-ready {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 /* ==========================================================================

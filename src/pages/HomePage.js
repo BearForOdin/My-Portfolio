@@ -15,18 +15,12 @@ const TRAIL_COUNT = 8;
 function MaskedLine({ children, ready, delay = 0 }) {
   return (
     <span className="fm-line-mask">
-      <motion.span
-        className="fm-line-inner"
-        initial={{ y: "110%" }}
-        animate={ready ? { y: "0%" } : { y: "110%" }}
-        transition={{
-          duration: 0.78,
-          delay,
-          ease: [0.16, 1, 0.3, 1],
-        }}
+      <span
+        className={`fm-line-inner fm-line-smooth ${ready ? "is-ready" : ""}`}
+        style={{ transitionDelay: `${delay}s` }}
       >
         {children}
-      </motion.span>
+      </span>
     </span>
   );
 }
@@ -34,6 +28,8 @@ function MaskedLine({ children, ready, delay = 0 }) {
 function DraggablePortrait() {
   const { setCursorVariant } = usePageTransition();
   const [dragging, setDragging] = useState(false);
+  const [trailActive, setTrailActive] = useState(false);
+  const draggingRef = useRef(false);
   const targetRef = useRef({ x: 0, y: 0 });
   const startRef = useRef({ x: 0, y: 0 });
   const trailRefs = useRef(
@@ -42,7 +38,9 @@ function DraggablePortrait() {
   const nodeRefs = useRef([]);
   const rafRef = useRef(null);
 
-  useEffect(() => {
+  const runTrailLoop = useCallback(() => {
+    if (rafRef.current) return;
+
     const animateTrail = () => {
       const nodes = trailRefs.current;
       nodes[0].x += (targetRef.current.x - nodes[0].x) * 0.22;
@@ -53,7 +51,9 @@ function DraggablePortrait() {
         nodes[i].y += (nodes[i - 1].y - nodes[i].y) * 0.28;
       }
 
+      let maxMotion = Math.abs(targetRef.current.x - nodes[0].x) + Math.abs(targetRef.current.y - nodes[0].y);
       for (let i = 0; i < TRAIL_COUNT; i++) {
+        maxMotion = Math.max(maxMotion, Math.abs(nodes[i].x) + Math.abs(nodes[i].y));
         const el = nodeRefs.current[i];
         if (el) {
           const scale = 1 - i * 0.012;
@@ -61,30 +61,52 @@ function DraggablePortrait() {
         }
       }
 
+      // Stop rAF loop automatically when settled at rest (zero idle GPU/CPU drain!)
+      if (!draggingRef.current && maxMotion < 0.35) {
+        for (let i = 0; i < TRAIL_COUNT; i++) {
+          nodes[i].x = 0;
+          nodes[i].y = 0;
+          const el = nodeRefs.current[i];
+          if (el) el.style.transform = "translate3d(0px, 0px, 0)";
+        }
+        rafRef.current = null;
+        setTrailActive(false);
+        return;
+      }
+
       rafRef.current = requestAnimationFrame(animateTrail);
     };
 
     rafRef.current = requestAnimationFrame(animateTrail);
-    return () => cancelAnimationFrame(rafRef.current);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
   }, []);
 
   const handlePointerDown = (e) => {
     e.currentTarget.setPointerCapture(e.pointerId);
+    draggingRef.current = true;
     setDragging(true);
+    setTrailActive(true);
     startRef.current = {
       x: e.clientX - targetRef.current.x,
       y: e.clientY - targetRef.current.y,
     };
+    runTrailLoop();
   };
 
   const handlePointerMove = (e) => {
-    if (!dragging) return;
+    if (!draggingRef.current) return;
     const dx = Math.max(-240, Math.min(240, e.clientX - startRef.current.x));
     const dy = Math.max(-150, Math.min(150, e.clientY - startRef.current.y));
     targetRef.current = { x: dx, y: dy };
   };
 
   const handlePointerUp = () => {
+    draggingRef.current = false;
     setDragging(false);
     targetRef.current = { x: 0, y: 0 };
   };
@@ -110,7 +132,8 @@ function DraggablePortrait() {
               }}
               className={`hero-portrait-card ${i === 0 ? "is-lead" : "is-trail"}`}
               style={{
-                opacity: i === 0 ? 1 : Math.max(0.08, 0.52 - i * 0.065),
+                opacity: i === 0 ? 1 : trailActive ? Math.max(0.08, 0.52 - i * 0.065) : 0,
+                visibility: i === 0 || trailActive ? "visible" : "hidden",
                 zIndex: TRAIL_COUNT - i,
               }}
               onPointerDown={i === 0 ? handlePointerDown : undefined}
@@ -321,28 +344,23 @@ export default function HomePage({ ready = true, onProgressChange, registerJumpH
   return (
     <main className="home-viewport is-horizontal">
       <div ref={trackRef} className="home-track">
-        {/* PANEL 01 — RADICAL SIMPLICITY HERO */}
+        {/* PANEL 01 — RADICAL SIMPLICITY HERO (GPU Compositor-Smooth Reveal) */}
         <section className="home-panel panel-intro" data-chapter="0">
           <div className="panel-intro-grid">
-            <motion.div
-              className="intro-top-left"
-              initial={{ opacity: 0, y: 12 }}
-              animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-              transition={{ duration: 0.62, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            >
+            <div className={`intro-top-left hero-glide ${ready ? "is-ready" : ""}`}>
               <div className="section-index">01/</div>
               <div className="intro-origin">
                 <strong>From Accra with Love</strong>
               </div>
-            </motion.div>
+            </div>
 
             {/* Title stays "Creative Developer." */}
             <div className="intro-top-right">
               <h1 className="hero-display hero-display-right">
-                <MaskedLine ready={ready} delay={0.04}>
+                <MaskedLine ready={ready} delay={0.08}>
                   CREATIVE
                 </MaskedLine>
-                <MaskedLine ready={ready} delay={0.11}>
+                <MaskedLine ready={ready} delay={0.16}>
                   DEVELOPER<span className="accent">.</span>
                 </MaskedLine>
               </h1>
@@ -350,20 +368,18 @@ export default function HomePage({ ready = true, onProgressChange, registerJumpH
 
             <div className="intro-bottom-left">
               <div className="hero-display hero-display-left" aria-label={PROFILE.fullName}>
-                <MaskedLine ready={ready} delay={0.14}>
+                <MaskedLine ready={ready} delay={0.18}>
                   SELASI
                 </MaskedLine>
-                <MaskedLine ready={ready} delay={0.21}>
+                <MaskedLine ready={ready} delay={0.26}>
                   DZEAMESI
                 </MaskedLine>
               </div>
             </div>
 
-            <motion.div
-              className="intro-bottom-right"
-              initial={{ opacity: 0, y: 20 }}
-              animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-              transition={{ duration: 0.68, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+            <div
+              className={`intro-bottom-right hero-glide ${ready ? "is-ready" : ""}`}
+              style={{ transitionDelay: "0.14s" }}
             >
               <DraggablePortrait />
               <div className="intro-bio-row">
@@ -374,7 +390,7 @@ export default function HomePage({ ready = true, onProgressChange, registerJumpH
                   FOUNDER &amp; CEO OF KIRULABS, BASED IN ACCRA — PASSIONATE IN SOFTWARE &amp; VISUAL ART.
                 </p>
               </div>
-            </motion.div>
+            </div>
           </div>
         </section>
 
