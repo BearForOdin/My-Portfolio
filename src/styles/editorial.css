@@ -2462,6 +2462,9 @@ button {
   background: #0e0e0e;
   pointer-events: all;
   will-change: opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .pl-inner {
