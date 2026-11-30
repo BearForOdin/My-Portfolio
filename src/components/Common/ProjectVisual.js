@@ -31,8 +31,8 @@ export default function ProjectVisual({ slug, compact = false }) {
 
         {!compact && (
           <div className="pv-bottom-strip">
-            <span>SIESIE-MARKETPLACE.VERCEL.APP</span>
-            <span>REACT · TAILWIND CSS</span>
+            <span>SIESIE.APP</span>
+            <span>REACT · TYPESCRIPT · TAILWIND</span>
             <span>GHANA</span>
           </div>
         )}
