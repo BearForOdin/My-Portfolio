@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { TransitionLink, usePageTransition } from "../TransitionContext";
+import { usePageTransition } from "../TransitionContext";
 import MagneticButton from "./MagneticButton";
 import { PROFILE } from "../../data/portfolioData";
 
@@ -73,9 +73,6 @@ export default function DarkOutro({ onBack, backLabel = "Back to top", isHorizon
             <a href={PROFILE.socials.twitter} target="_blank" rel="noopener noreferrer">
               X ↗
             </a>
-            <TransitionLink to="/resume" label="RESUME">
-              Resume ↗
-            </TransitionLink>
           </div>
           {!isHorizontal && (
             <div className="ed-outro-legal">

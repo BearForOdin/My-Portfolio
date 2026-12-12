@@ -1,6 +1,5 @@
 import React from "react";
 import { motion } from "framer-motion";
-import MagneticButton from "../components/Common/MagneticButton";
 import DarkOutro from "../components/Common/DarkOutro";
 import { BullseyeEmblem, SmileyEmblem } from "../components/Common/Emblems";
 import { PROFILE, CAPABILITIES, EDUCATION, INTERESTS } from "../data/portfolioData";
@@ -60,12 +59,6 @@ export default function AboutPage() {
                 and editorial lookbooks. Leading technology initiatives at KiruLabs lets me bring
                 both worlds together to turn ambitious ideas into practical, user-focused products.
               </p>
-
-              <div className="about-cta-row">
-                <MagneticButton to="/resume" label="RESUME" className="ed-asymmetric-cta">
-                  View Resume / CV
-                </MagneticButton>
-              </div>
             </motion.div>
 
             <motion.div

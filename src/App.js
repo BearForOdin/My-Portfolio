@@ -16,7 +16,6 @@ import WorksPage from "./pages/WorksPage";
 import ProjectDetailPage from "./pages/ProjectDetailPage";
 import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
-import ResumePage from "./pages/ResumePage";
 import "./styles/editorial.css";
 
 function AppShell() {
@@ -76,7 +75,6 @@ function AppShell() {
           <Route path="/project" element={<Navigate to="/works" replace />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
-          <Route path="/resume" element={<ResumePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <FooterBar

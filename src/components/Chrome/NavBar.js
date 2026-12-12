@@ -71,7 +71,7 @@ export default function NavBar() {
     return location.pathname === path;
   };
 
-  // Strict 3-link center nav matching douglus.site simplicity (Resume removed from top)
+  // Strict 3-link center nav matching douglus.site simplicity
   const navItems = [
     { to: "/works", label: "Works", curtain: "WORK" },
     { to: "/about", label: "About", curtain: "ABOUT" },
@@ -221,14 +221,6 @@ export default function NavBar() {
             </button>
             <div className="ed-popover-foot">
               <span>Based in {PROFILE.location}</span>
-              <TransitionLink
-                to="/resume"
-                label="RESUME"
-                className="ed-popover-cv"
-                onClick={() => setEmailOpen(false)}
-              >
-                CV ↗
-              </TransitionLink>
             </div>
           </motion.div>
         )}

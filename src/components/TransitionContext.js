@@ -27,7 +27,6 @@ function getDestinationLabel(to) {
   if (to === "/works" || to === "/project") return "WORK";
   if (to === "/about") return "ABOUT";
   if (to === "/contact") return "CONTACT";
-  if (to === "/resume") return "RESUME";
   if (to.startsWith("/works/")) {
     return to
       .replace("/works/", "")

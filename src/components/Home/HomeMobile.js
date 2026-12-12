@@ -331,9 +331,6 @@ export default function HomeMobile({ ready = true }) {
             >
               {PROFILE.phone}
             </button>
-            <TransitionLink to="/resume" label="RESUME" className="m-outro-link">
-              Resume / CV ↗
-            </TransitionLink>
           </div>
 
           <button type="button" className="m-outro-back" onClick={scrollToTop}>

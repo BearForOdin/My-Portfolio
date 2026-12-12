@@ -286,13 +286,6 @@ button {
   opacity: 0.9;
 }
 
-.ed-popover-cv {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
-  border-bottom: 1px solid rgba(254, 233, 206, 0.55);
-}
-
 .ed-mobile-toggle {
   display: none;
   justify-self: end;
@@ -1514,7 +1507,7 @@ button {
 }
 
 /* ==========================================================================
-   SHARED VERTICAL EDITORIAL PAGES (WORKS, ABOUT, CASE STUDY, RESUME)
+   SHARED VERTICAL EDITORIAL PAGES (WORKS, ABOUT, CASE STUDY)
    ========================================================================== */
 
 .ed-page {
@@ -1943,13 +1936,6 @@ button {
   margin: 0 0 18px;
 }
 
-.about-cta-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 28px;
-}
-
 .about-portrait-frame {
   position: relative;
   border-radius: 18px;
@@ -2275,61 +2261,6 @@ button {
   letter-spacing: 0.16em;
   color: var(--muted);
   padding-left: 8px;
-}
-
-/* ==========================================================================
-   RESUME PAGE
-   ========================================================================== */
-
-.resume-intro-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-
-.resume-viewer-wrap {
-  display: flex;
-  justify-content: center;
-  padding-top: 16px;
-}
-
-.resume-doc {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-  align-items: center;
-}
-
-.resume-page-card {
-  background: #0d0d0f;
-  padding: 16px;
-  border-radius: 16px;
-  border: 1px solid var(--rule);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
-}
-
-.resume-page-label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--dark-muted);
-  margin-bottom: 10px;
-  letter-spacing: 0.1em;
-}
-
-.resume-page-card canvas {
-  display: block;
-  border-radius: 8px;
-  max-width: 100%;
-  height: auto !important;
-}
-
-.resume-loading {
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  padding: 48px 0;
-  color: var(--muted);
 }
 
 /* ==========================================================================
