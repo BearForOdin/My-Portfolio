@@ -6,7 +6,7 @@ import DarkOutro from "../components/Common/DarkOutro";
 import ProjectVisual from "../components/Common/ProjectVisual";
 import HomeMobile from "../components/Home/HomeMobile";
 import { BullseyeEmblem, SmileyEmblem, NodeEmblem } from "../components/Common/Emblems";
-import { PROFILE, DISCIPLINES, PROJECTS } from "../data/portfolioData";
+import { PROFILE, DISCIPLINES, PROJECTS, GRAPHIC_WORKS } from "../data/portfolioData";
 import portraitImg from "../Assets/profhead.png";
 import statueImg from "../Assets/nkrumah-statue.png";
 
@@ -546,7 +546,7 @@ export default function HomePage({ ready = true, onProgressChange, registerJumpH
                       <pre className="work-code-pre">
                         <code>
                           {isGraphicTab
-                            ? `// KiruLabs Visual Studio\nconst archive = [\n  "KiruLabs — May Day",\n  "ACCA 35° — Poster",\n  "KOKONSAH — Jersey",\n  "Y2K Baddie — Lookbook",\n  "Third Eye — Halftone"\n];`
+                            ? `// KiruLabs Visual Studio\nconst archive = [\n  "KiruLabs — May Day",\n  "ACCA 35° — Poster",\n  "KOKONSAH — Jersey",\n  "Y2K Baddie — Lookbook",\n  "Third Eye — Halftone",\n  "Still Brands — Reel"\n];`
                             : featuredProject.codePreview}
                         </code>
                       </pre>
@@ -555,7 +555,7 @@ export default function HomePage({ ready = true, onProgressChange, registerJumpH
 
                   <div className="work-meta-strip">
                     <span className="work-meta-muted">
-                      — {isGraphicTab ? "Visual Direction & Posters · 05 Pieces" : featuredProject.category}
+                      — {isGraphicTab ? `Visual Direction & Posters · 0${GRAPHIC_WORKS.length} Pieces` : featuredProject.category}
                     </span>
                     <span className="work-meta-strong">
                       {isGraphicTab
@@ -591,7 +591,7 @@ export default function HomePage({ ready = true, onProgressChange, registerJumpH
                     <p className="work-editorial-desc">
                       <span className="desc-arrow">( → )</span>{" "}
                       {isGraphicTab
-                        ? "Campaign posters, streetwear jerseys, editorial lookbooks, and halftone print art crafted in Accra."
+                        ? "Campaign posters, streetwear jerseys, editorial lookbooks, halftone print art, and motion reels crafted in Accra."
                         : featuredProject.tagline}
                     </p>
                   </div>

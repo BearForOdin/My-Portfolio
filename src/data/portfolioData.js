@@ -3,6 +3,8 @@ import kokonsahJerseyImg from "../Assets/GraphicDesign/kokonsah-jersey.jpg";
 import accaPosterImg from "../Assets/GraphicDesign/acca-35-poster.jpg";
 import halftoneAlienImg from "../Assets/GraphicDesign/halftone-alien-art.jpg";
 import kirulabsMayDayImg from "../Assets/GraphicDesign/kirulabs-mayday-poster.jpg";
+import kirulabsStillBrandsCover from "../Assets/GraphicDesign/kirulabs-still-brands-cover.jpg";
+import kirulabsStillBrandsReel from "../Assets/GraphicDesign/kirulabs-still-brands-reel.mp4";
 
 export const PROFILE = {
   firstName: "Selasi",
@@ -256,6 +258,20 @@ export const GRAPHIC_WORKS = [
     image: halftoneAlienImg,
     description:
       "Acid-yellow and violet screen-print halftone illustration exploring geometric symmetry, custom iconography, and tactile risograph grain.",
+  },
+  {
+    id: "kirulabs-still-brands",
+    index: "06",
+    title: "KiruLabs — Still Brands Get Skipped",
+    category: "Motion Design · Promo Reel",
+    year: "2026",
+    client: "KiruLabs",
+    image: kirulabsStillBrandsCover,
+    imagePosition: "50% 20%",
+    video: kirulabsStillBrandsReel,
+    duration: "0:43",
+    description:
+      "Vertical promo reel for KiruLabs making the case for motion — kinetic typography, a halftone product can, and an electric violet, black, and off-white palette.",
   },
 ];
 

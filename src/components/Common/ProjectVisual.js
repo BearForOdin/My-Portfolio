@@ -73,7 +73,7 @@ export default function ProjectVisual({ slug, compact = false }) {
       <div className={`pv-frame pv-graphic-montage ${compact ? "is-compact" : ""}`}>
         <div className="pv-topbar">
           <span className="pv-brand">VISUAL ART // GRAPHIC DESIGN</span>
-          <span className="pv-pill">05 SELECTED WORKS</span>
+          <span className="pv-pill">0{GRAPHIC_WORKS.length} SELECTED WORKS</span>
         </div>
         <div className="pv-montage-grid">
           {GRAPHIC_WORKS.slice(0, 3).map((art) => (
@@ -84,7 +84,7 @@ export default function ProjectVisual({ slug, compact = false }) {
         </div>
         {!compact && (
           <div className="pv-bottom-strip">
-            <span>POSTERS · APPAREL · LOOKBOOKS</span>
+            <span>POSTERS · APPAREL · MOTION</span>
             <span>KIRULABS STUDIO</span>
             <span>2025 — 2026</span>
           </div>

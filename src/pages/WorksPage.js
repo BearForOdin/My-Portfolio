@@ -30,6 +30,8 @@ export default function WorksPage() {
     if (lightboxIdx === null) return;
     const onKeyDown = (e) => {
       if (e.key === "Escape") setLightboxIdx(null);
+      // Let a focused video keep its own arrow-key seeking
+      if (e.target instanceof HTMLVideoElement) return;
       if (e.key === "ArrowRight") {
         setLightboxIdx((i) => (i + 1) % GRAPHIC_WORKS.length);
       }
@@ -147,8 +149,8 @@ export default function WorksPage() {
             <div className="ed-overview-grid">
               <div className="ed-eyebrow">VISUAL STUDIO</div>
               <p className="ed-lead-copy">
-                Posters, streetwear apparel, fashion lookbooks, and halftone illustrations crafted
-                under KiruLabs &amp; personal explorations.
+                Posters, motion reels, streetwear apparel, fashion lookbooks, and halftone
+                illustrations crafted under KiruLabs &amp; personal explorations.
               </p>
             </div>
 
@@ -157,9 +159,9 @@ export default function WorksPage() {
                 <motion.button
                   key={art.id}
                   type="button"
-                  className={`design-art-plate ${idx === 0 || idx === 1 ? "is-featured" : ""}`}
+                  className="design-art-plate is-featured"
                   onClick={() => setLightboxIdx(idx)}
-                  onMouseEnter={() => setCursorVariant({ mode: "media", text: "OPEN" })}
+                  onMouseEnter={() => setCursorVariant({ mode: "media", text: art.video ? "PLAY" : "OPEN" })}
                   onMouseLeave={() => setCursorVariant({ mode: "default", text: "" })}
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -167,7 +169,17 @@ export default function WorksPage() {
                   transition={{ duration: 0.6, delay: (idx % 3) * 0.07, ease: [0.16, 1, 0.3, 1] }}
                 >
                   <div className="design-art-media">
-                    <img src={art.image} alt={art.title} loading="lazy" />
+                    <img
+                      src={art.image}
+                      alt={art.title}
+                      loading="lazy"
+                      style={{ objectPosition: art.imagePosition }}
+                    />
+                    {art.video && (
+                      <span className="design-art-play">
+                        <span aria-hidden="true">▶</span> Video {art.duration}
+                      </span>
+                    )}
                   </div>
                   <div className="design-art-meta">
                     <div className="design-art-head">
@@ -240,14 +252,29 @@ export default function WorksPage() {
 
               <div className="art-lightbox-body">
                 <div className="art-lightbox-img-wrap">
-                  <motion.img
-                    key={activeArtwork.id}
-                    src={activeArtwork.image}
-                    alt={activeArtwork.title}
-                    initial={{ opacity: 0, scale: 0.98 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.3 }}
-                  />
+                  {activeArtwork.video ? (
+                    <motion.video
+                      key={activeArtwork.id}
+                      src={activeArtwork.video}
+                      poster={activeArtwork.image}
+                      aria-label={activeArtwork.title}
+                      controls
+                      autoPlay
+                      playsInline
+                      initial={{ opacity: 0, scale: 0.98 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.3 }}
+                    />
+                  ) : (
+                    <motion.img
+                      key={activeArtwork.id}
+                      src={activeArtwork.image}
+                      alt={activeArtwork.title}
+                      initial={{ opacity: 0, scale: 0.98 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.3 }}
+                    />
+                  )}
                 </div>
                 <div className="art-lightbox-info">
                   <span className="art-lightbox-client">

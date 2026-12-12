@@ -210,7 +210,7 @@ export default function HomeMobile({ ready = true }) {
 
             <p className="m-process-desc">
               {isGraphicTab
-                ? "Campaign posters, streetwear jerseys, editorial lookbooks, and halftone print art crafted under KiruLabs & personal explorations."
+                ? "Campaign posters, streetwear jerseys, editorial lookbooks, halftone print art, and motion reels crafted under KiruLabs & personal explorations."
                 : featuredProject.tagline}
             </p>
 
@@ -250,7 +250,7 @@ export default function HomeMobile({ ready = true }) {
                 <pre className="work-code-pre">
                   <code>
                     {isGraphicTab
-                      ? `const archive = [\n  "KiruLabs — May Day",\n  "ACCA 35° — Poster",\n  "KOKONSAH — Jersey",\n  "Y2K Baddie — Lookbook",\n  "Third Eye — Halftone"\n];`
+                      ? `const archive = [\n  "KiruLabs — May Day",\n  "ACCA 35° — Poster",\n  "KOKONSAH — Jersey",\n  "Y2K Baddie — Lookbook",\n  "Third Eye — Halftone",\n  "Still Brands — Reel"\n];`
                       : featuredProject.codePreview}
                   </code>
                 </pre>
